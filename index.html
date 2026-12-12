@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Soggy Biscuit Ltd: You're the CEO</title>
+<meta name="claude:search" content="A short comic game for phones. The player is the CEO of Soggy Biscuit Ltd, a ten-person company, and decides whether to fire, retrain or keep workers as five silly AI tools arrive. Meters show profit, customer quality, worker morale and jobs, ending in a scorecard and union ideas. Similar to a choose-your-path business sim.">
+<style>
+:root{--ink:#1d2433;--paper:#fbf7ef;--card:#fff;--red:#c0392b;--green:#1f8a5b;--blue:#2d5be3;--soft:#5a6275}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:18px/1.4 system-ui,Arial,sans-serif}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+main{max-width:560px;margin:0 auto;padding:16px 16px 48px}
+h1{font-size:30px;line-height:1.1;margin:8px 0 12px}h2{font-size:22px;margin:0 0 6px}
+.card{background:var(--card);border-radius:16px;padding:18px;margin:12px 0;box-shadow:0 2px 0 #e4dccb}
+.big{font-size:56px;text-align:center;margin:0}
+button{font:inherit;font-weight:700;border:0;border-radius:14px;padding:14px 16px;width:100%;margin:6px 0;color:#fff;cursor:pointer}
+.fire{background:var(--red)}.train{background:var(--green)}.keep{background:var(--blue)}.go{background:var(--ink)}
+button small{display:block;font-weight:400;opacity:.9;font-size:14px}
+.meters{display:grid;grid-template-columns:1fr 1fr;gap:8px}.m{background:var(--card);border-radius:12px;padding:8px 10px;font-size:14px;color:var(--soft)}
+.m b{display:block;font-size:22px;color:var(--ink)}.bar{height:8px;background:#eee;border-radius:4px;margin-top:4px;overflow:hidden}.bar i{display:block;height:100%;transition:width .5s}
+.chips span{display:inline-block;background:#efe7d6;border-radius:20px;padding:4px 12px;margin:2px 4px 2px 0;font-size:15px}
+.up{color:var(--green);font-weight:700}.down{color:var(--red);font-weight:700}.note{color:var(--soft);font-size:15px}
+ul{padding-left:20px;margin:6px 0}li{margin:4px 0}
+</style>
+<main id="app"></main>
+<script>
+const R=[
+{e:"☕",t:"Robo-Barista",d:"Pours coffee 4x faster. Occasionally pours it into laps.",w:["Gina","Tom"],job:"baristas",fb:"Robo-Barista served soup to a customer's lap. Three one-star reviews arrive."},
+{e:"💬",t:"ChatBoss",d:"Answers customer emails instantly. Confidently. Sometimes wrongly.",w:["Sam","Priya"],job:"support staff",fb:"ChatBoss told an angry customer to \"try turning yourself off and on again.\""},
+{e:"🧾",t:"Invoice-O-Matic",d:"Does the accounts in seconds. Seconds are not always correct.",w:["Linda","Omar"],job:"accountants",fb:"It paid the office plant's salary twice and the landlord zero times."},
+{e:"😀",t:"SmileBot",d:"Writes sales pitches. Loves promises.",w:["Nino","Dato"],job:"sales team",fb:"SmileBot promised every customer a free pony. The pony budget is $0."},
+{e:"🤖",t:"BossBot 3000",d:"Manages people. Never sleeps. Never listens.",w:["Rati","Ana"],job:"managers",fb:"BossBot scheduled a meeting about meetings. The meeting has not ended."}];
+let S;const $=id=>document.getElementById(id);
+const money=n=>"$"+Math.round(n).toLocaleString("en-US");
+function calc(){const q=Math.max(0,Math.min(100,80-12*S.f+4*S.r)),mo=Math.max(0,Math.min(100,70-14*S.f+6*S.r)),
+loss=q<50?1200:500,rev=12000+900*S.r+300*S.k-loss*S.f,wages=10000-2000*S.f,tools=400*S.i,p=rev-wages-tools;
+return{q,mo,p,jobs:10-2*S.f,bonus:Math.max(0,0.2*(p-2000))}}
+function meters(){const c=calc();const col=v=>v>60?"#1f8a5b":v>35?"#e0a100":"#c0392b";
+return `<div class="meters"><div class="m">Monthly profit<b>${money(c.p)}</b></div><div class="m">CEO bonus<b>${money(c.bonus)}</b></div>
+<div class="m">Customer quality<b>${c.q}%</b><div class="bar"><i style="width:${c.q}%;background:${col(c.q)}"></i></div></div>
+<div class="m">Worker morale<b>${c.mo}%</b><div class="bar"><i style="width:${c.mo}%;background:${col(c.mo)}"></i></div></div></div>
+<p class="note">Jobs at Soggy Biscuit: <b>${c.jobs}</b> of 10</p>`}
+function start(){S={i:0,f:0,r:0,k:0,hist:[]};intro()}
+function intro(){$("app").innerHTML=`<p class="big">🍪</p><h1>Soggy Biscuit Ltd</h1><div class="card"><h2>You're the CEO</h2>
+<p>You run a company of 10 workers. It earns $12,000 a month and pays $10,000 in wages, so profit is <b>$2,000</b>.</p>
+<p>Five AI tools are coming. Each can replace two workers. For each tool, choose what happens to them.</p>
+<p class="note">All numbers are invented for teaching. Real cases are messier.</p></div><button class="go" onclick="round()">Take the CEO chair</button>`}
+function round(){const r=R[S.i];$("app").innerHTML=`${meters()}<div class="card"><p class="big">${r.e}</p><h2>Tool ${S.i+1} of 5: ${r.t}</h2><p>${r.d}</p>
+<p>It could replace your <b>${r.job}</b>:</p><div class="chips">${r.w.map(w=>`<span>${w}</span>`).join("")}</div><p class="note">The tool costs $400 a month.</p></div>
+<button class="fire" onclick="pick('f')">Fire them<small>Saves $2,000 a month in wages</small></button>
+<button class="train" onclick="pick('r')">Retrain them<small>They learn to work with the tool and sell new services</small></button>
+<button class="keep" onclick="pick('k')">Keep them as they are<small>Use the tool as a helper only</small></button>`}
+function pick(c){const r=R[S.i],before=calc();S[c]++;S.i++;S.hist.push(c);const a=calc(),d=a.p-before.p;
+const txt={f:`You fired ${r.w.join(" and ")}. Investors cheer. Your bonus goes up.`,r:`${r.w.join(" and ")} learned the new tool and now offer extra services.`,k:`${r.w.join(" and ")} use ${r.t} as a helper. Nothing dramatic happens.`}[c];
+const fb=c=="f"?`<p class="down">${r.fb}</p><p class="note">Fewer people means fewer hands to fix mistakes.</p>`:"";
+$("app").innerHTML=`${meters()}<div class="card"><h2>Result</h2><p>${txt}</p>${fb}<p>Profit change this round: <span class="${d>=0?"up":"down"}">${d>=0?"+":""}${money(d)}</span></p></div>
+<button class="go" onclick="${S.i<5?"round()":"end()"}">${S.i<5?"Next tool":"See the final report"}</button>`}
+function end(){const c=calc(),L=2*S.f,all=2000+(-400*5)+4500+400*5-2000+0;
+let t=S.f>=4?"The Ruthless Robot-Lover":S.f>=2?"The Balanced Boss":S.f==0?"The People Person":"The Careful Cutter";
+$("app").innerHTML=`<p class="big">📋</p><h1>${t}</h1>${meters()}
+<div class="card"><h2>Your results</h2><p>You fired <b>${L}</b> workers, retrained <b>${2*S.r}</b> and kept <b>${2*S.k}</b>.</p>
+<p>Monthly profit: <b>${money(c.p)}</b>. CEO bonus: <b>${money(c.bonus)}</b>.</p>
+<p>If you had retrained everyone: <b>$4,500</b> a month and nobody out of work.</p>
+<p class="note">Firing felt best in the first months. The bills came later: quality, morale and customers.</p></div>
+<div class="card"><h2>What a union could ask for</h2><ul><li>Notice and talks before any AI tool arrives</li><li>Paid retraining instead of dismissal</li><li>A human decides, and explains, every job cut</li><li>A share of the savings for workers</li></ul></div>
+<div class="card"><h2>Talk about it</h2><ul><li>Who gained from your choices? Who paid?</li><li>What did the CEO's bonus reward?</li></ul></div>
+<button class="go" onclick="start()">Play again</button>`}
+start();
+</script></body></html>
