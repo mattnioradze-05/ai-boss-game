@@ -19,16 +19,19 @@ button small{display:block;font-weight:400;opacity:.9;font-size:14px}
 .m b{display:block;font-size:22px;color:var(--ink)}.bar{height:8px;background:#eee;border-radius:4px;margin-top:4px;overflow:hidden}.bar i{display:block;height:100%;transition:width .5s}
 .chips span{display:inline-block;background:#efe7d6;border-radius:20px;padding:4px 12px;margin:2px 4px 2px 0;font-size:15px}
 .up{color:var(--green);font-weight:700}.down{color:var(--red);font-weight:700}.note{color:var(--soft);font-size:15px}
+.opt{display:block;width:100%;text-align:left;background:var(--card);color:var(--ink);border:3px solid var(--c);border-radius:16px;padding:12px 14px;margin:10px 0}
+.opt .scene{font-size:34px;text-align:center;letter-spacing:2px;margin:0}.opt h3{margin:4px 0;font-size:20px;color:var(--c)}.opt p{margin:2px 0;font-size:15px;color:var(--soft);font-weight:400}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.tags span{font-size:13px;font-weight:700;border-radius:10px;padding:3px 8px;background:#f1ede2}.tags .g{background:#d8f1e4;color:#14684a}.tags .r{background:#f9dcd8;color:#a0281c}
 ul{padding-left:20px;margin:6px 0}li{margin:4px 0}
 </style>
 <main id="app"></main>
 <script>
 const R=[
-{e:"☕",t:"Robo-Barista",d:"Pours coffee 4x faster. Occasionally pours it into laps.",w:["Gina","Tom"],job:"baristas",fb:"Robo-Barista served soup to a customer's lap. Three one-star reviews arrive."},
-{e:"💬",t:"ChatBoss",d:"Answers customer emails instantly. Confidently. Sometimes wrongly.",w:["Sam","Priya"],job:"support staff",fb:"ChatBoss told an angry customer to \"try turning yourself off and on again.\""},
-{e:"🧾",t:"Invoice-O-Matic",d:"Does the accounts in seconds. Seconds are not always correct.",w:["Linda","Omar"],job:"accountants",fb:"It paid the office plant's salary twice and the landlord zero times."},
-{e:"😀",t:"SmileBot",d:"Writes sales pitches. Loves promises.",w:["Nino","Dato"],job:"sales team",fb:"SmileBot promised every customer a free pony. The pony budget is $0."},
-{e:"🤖",t:"BossBot 3000",d:"Manages people. Never sleeps. Never listens.",w:["Rati","Ana"],job:"managers",fb:"BossBot scheduled a meeting about meetings. The meeting has not ended."}];
+{e:"☕",t:"Robo-Barista",d:"Pours coffee 4x faster. Occasionally pours it into laps.",w:["Gina","Tom"],job:"baristas",ico:"🧑‍🍳",fb:"Robo-Barista served soup to a customer's lap. Three one-star reviews arrive."},
+{e:"💬",t:"ChatBoss",d:"Answers customer emails instantly. Confidently. Sometimes wrongly.",w:["Sam","Priya"],job:"support staff",ico:"🧑‍💻",fb:"ChatBoss told an angry customer to \"try turning yourself off and on again.\""},
+{e:"🧾",t:"Invoice-O-Matic",d:"Does the accounts in seconds. Seconds are not always correct.",w:["Linda","Omar"],job:"accountants",ico:"🧑‍🏫",fb:"It paid the office plant's salary twice and the landlord zero times."},
+{e:"😀",t:"SmileBot",d:"Writes sales pitches. Loves promises.",w:["Nino","Dato"],job:"sales team",ico:"🧑‍💼",fb:"SmileBot promised every customer a free pony. The pony budget is $0."},
+{e:"🤖",t:"BossBot 3000",d:"Manages people. Never sleeps. Never listens.",w:["Rati","Ana"],job:"managers",ico:"👔",fb:"BossBot scheduled a meeting about meetings. The meeting has not ended."}];
 let S;const $=id=>document.getElementById(id);
 const money=n=>"$"+Math.round(n).toLocaleString("en-US");
 function calc(){const q=Math.max(0,Math.min(100,80-12*S.f+4*S.r)),mo=Math.max(0,Math.min(100,70-14*S.f+6*S.r)),
@@ -44,11 +47,14 @@ function intro(){$("app").innerHTML=`<p class="big">🍪</p><h1>Soggy Biscuit Lt
 <p>You run a company of 10 workers. It earns $12,000 a month and pays $10,000 in wages, so profit is <b>$2,000</b>.</p>
 <p>Five AI tools are coming. Each can replace two workers. For each tool, choose what happens to them.</p>
 <p class="note">All numbers are invented for teaching. Real cases are messier.</p></div><button class="go" onclick="round()">Take the CEO chair</button>`}
+function tag(v,l,f){const t=Math.round(v);if(!t)return `<span>${l} no change</span>`;const good=f?t>0:t<0;return `<span class="${good?"g":"r"}">${l} ${t>0?"+":""}${f||""}${t}</span>`}
+function opt(c,r){const b=calc(),sv=S;S={...S};S[c]++;S.i++;const a=calc();S=sv;const w=r.ico+r.ico,
+sc={f:`${w} ➜ 👋🚪 &nbsp;${r.e}🤖`,r:`${w} ➜ 🎓 ${r.e}🤝`,k:`${w} + ${r.e} 🙂`}[c],
+nm={f:["Fire them","The tool takes over the whole job. Wages disappear from the books.","#c0392b"],r:["Retrain them","They learn to run the tool and sell new services.","#1f8a5b"],k:["Keep them as they are","The tool is a helper only. Same team, small costs.","#2d5be3"]}[c];
+const dp=a.p-b.p;return `<button class="opt" style="--c:${nm[2]}" onclick="pick('${c}')"><p class="scene">${sc}</p><h3>${nm[0]}</h3><p>${nm[1]}</p><div class="tags"><span class="${dp>=0?"g":"r"}">Profit ${dp>=0?"+":"-"}${money(Math.abs(dp))}/mo</span>${tag(a.mo-b.mo,"Morale")}${tag(a.q-b.q,"Quality")}${c=="f"?'<span class="r">2 jobs lost</span>':'<span class="g">Jobs kept</span>'}</div></button>`}
 function round(){const r=R[S.i];$("app").innerHTML=`${meters()}<div class="card"><p class="big">${r.e}</p><h2>Tool ${S.i+1} of 5: ${r.t}</h2><p>${r.d}</p>
 <p>It could replace your <b>${r.job}</b>:</p><div class="chips">${r.w.map(w=>`<span>${w}</span>`).join("")}</div><p class="note">The tool costs $400 a month.</p></div>
-<button class="fire" onclick="pick('f')">Fire them<small>Saves $2,000 a month in wages</small></button>
-<button class="train" onclick="pick('r')">Retrain them<small>They learn to work with the tool and sell new services</small></button>
-<button class="keep" onclick="pick('k')">Keep them as they are<small>Use the tool as a helper only</small></button>`}
+${opt("f",r)}${opt("r",r)}${opt("k",r)}`}
 function pick(c){const r=R[S.i],before=calc();S[c]++;S.i++;S.hist.push(c);const a=calc(),d=a.p-before.p;
 const txt={f:`You fired ${r.w.join(" and ")}. Investors cheer. Your bonus goes up.`,r:`${r.w.join(" and ")} learned the new tool and now offer extra services.`,k:`${r.w.join(" and ")} use ${r.t} as a helper. Nothing dramatic happens.`}[c];
 const fb=c=="f"?`<p class="down">${r.fb}</p><p class="note">Fewer people means fewer hands to fix mistakes.</p>`:"";
